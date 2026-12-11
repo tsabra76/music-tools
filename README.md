@@ -21,7 +21,6 @@ python3 -m http.server 8000
 
 Then visit `http://localhost:8000`.
 
-## Notes
+## Note
 
 - All generator tools run fully client-side.
-- The AI helper expects a local VEX Editor endpoint and is optional for the generator tools.
