@@ -10,9 +10,6 @@ Browser-based music production utilities for dark industrial, techno, and MIDI w
 - **MIDI Pattern Generator** (`midi-pattern-generator.html`) — chords, bass, and arpeggios with in-browser preview and Standard MIDI File export.
 - **Sample Element Synthesizer** (`sample-synth.html`) — synthesized sample elements and sound design snippets.
 
-## AI Helper
-
-`vex-ai.js` is a small browser-side helper that talks to a local VEX Editor OpenAI-compatible endpoint at `http://127.0.0.1:9789/v1/chat/completions` for generating music ideas on demand.
 
 ## Usage
 
