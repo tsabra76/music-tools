@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Techno Drum Kit Synth</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            background: #0d0d0d;
+            color: #ddd;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            max-width: 760px;
+            width: 100%;
+            background: #1a1a1a;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.8);
+            border: 1px solid #2a2a2a;
+        }
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 300;
+            margin-top: 0;
+            color: #b0b0b0;
+            letter-spacing: 2px;
+            border-bottom: 1px solid #2a2a2a;
+            padding-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        h1 span { background: #2a2a2a; padding: 2px 12px; border-radius: 20px; font-size: 0.8rem; color: #888; }
+        .element-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 16px 0;
+        }
+        .chip {
+            background: #222;
+            color: #aaa;
+            border: 1px solid #3a3a3a;
+            padding: 8px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.15s;
+        }
+        .chip:hover { background: #333; color: #ddd; border-color: #555; }
+        .chip.active { background: #3a3a3a; color: #fff; border-color: #777; }
+        .control-group { margin: 16px 0; }
+        .control-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 20px;
+            align-items: center;
+        }
+        .control-item {
+            flex: 1 0 130px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .control-item label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: #888;
+            letter-spacing: 0.5px;
+        }
+        .control-item input[type="range"] {
+            width: 100%;
+            background: #333;
+            height: 4px;
+            border-radius: 2px;
+            -webkit-appearance: none;
+            appearance: none;
+            outline: none;
+        }
+        .control-item input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #6a6a6a;
+            cursor: pointer;
+            border: 1px solid #444;
+        }
+        .control-item .value {
+            font-size: 0.9rem;
+            color: #aaa;
+            text-align: right;
+        }
+        .visualizer {
+            width: 100%;
+            height: 90px;
+            background: #111;
+            border-radius: 8px;
+            margin: 16px 0;
+            border: 1px solid #2a2a2a;
+            overflow: hidden;
+        }
+        .visualizer canvas { width: 100%; height: 100%; display: block; }
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            background: #2a2a2a;
+            color: #ccc;
+            border: 1px solid #444;
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            transition: all 0.2s;
+            flex: 1;
+        }
+        .btn:hover { background: #3a3a3a; border-color: #666; }
+        .btn:active { transform: scale(0.97); }
+        .btn.primary { background: #3a3a3a; border-color: #666; color: #fff; }
+        .btn.primary:hover { background: #4a4a4a; }
+        .status {
+            margin-top: 12px;
+            font-size: 0.85rem;
+            color: #888;
+            text-align: center;
+            min-height: 1.5em;
+        }
+        .footer {
+            margin-top: 20px;
+            font-size: 0.7rem;
+            color: #444;
+            text-align: center;
+            border-top: 1px solid #222;
+            padding-top: 12px;
+        }
+        @media (max-width: 600px) {
+            .container { padding: 16px; }
+            .control-item { flex: 1 0 100%; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🔊 Techno Drum Kit Synth <span>sound design</span></h1>
+
+    <div class="element-chips" id="chips"></div>
+
+    <div class="control-group">
+        <div class="control-row">
+            <div class="control-item">
+                <label>Pitch</label>
+                <input type="range" id="pitch" min="0" max="100" value="50" step="1">
+                <div class="value" id="pitchVal">50</div>
+            </div>
+            <div class="control-item">
+                <label>Decay</label>
+                <input type="range" id="decay" min="0" max="100" value="55" step="1">
+                <div class="value" id="decayVal">55</div>
+            </div>
+            <div class="control-item">
+                <label>Tone</label>
+                <input type="range" id="tone" min="0" max="100" value="50" step="1">
+                <div class="value" id="toneVal">50</div>
+            </div>
+            <div class="control-item">
+                <label>Drive</label>
+                <input type="range" id="drive" min="0" max="100" value="20" step="1">
+                <div class="value" id="driveVal">20</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="visualizer">
+        <canvas id="waveCanvas"></canvas>
+    </div>
+
+    <div class="btn-row">
+        <button class="btn primary" id="previewBtn">▶ Preview</button>
+        <button class="btn" id="renderBtn">⟳ Render</button>
+        <button class="btn" id="exportBtn" disabled>⬇ Export WAV</button>
+    </div>
+
+    <div class="status" id="status">Pick an element, tweak the knobs, then Preview or Render</div>
+    <div class="footer">Synthesized techno kit elements • export 16-bit WAV for Ableton</div>
+</div>
+
+<script>
+(function () {
+    const $ = id => document.getElementById(id);
+
+    // ---------- Elements ----------
+    const ELEMENTS = [
+        { id: 'kick',   name: 'Kick' },
+        { id: 'clap',   name: 'Clap' },
+        { id: 'ch',     name: 'Closed Hat' },
+        { id: 'oh',     name: 'Open Hat' },
+        { id: 'ride',   name: 'Ride' },
+        { id: 'tom',    name: 'Tom' },
+        { id: 'rim',    name: 'Rimshot' },
+        { id: 'shaker', name: 'Shaker' },
+        { id: 'cowbell',name: 'Cowbell' },
+        { id: 'metal',  name: 'Metallic Hit' }
+    ];
+    let current = 'kick';
+    let renderedWav = null;
+    let ctx = null;
+
+    // ---------- UI: chips ----------
+    const chipsEl = $('chips');
+    function buildChips() {
+        chipsEl.innerHTML = '';
+        ELEMENTS.forEach(el => {
+            const b = document.createElement('button');
+            b.className = 'chip' + (el.id === current ? ' active' : '');
+            b.textContent = el.name;
+            b.addEventListener('click', () => {
+                current = el.id;
+                buildChips();
+                setStatus(el.name + ' selected');
+            });
+            chipsEl.appendChild(b);
+        });
+    }
+    buildChips();
+
+    // ---------- UI: sliders ----------
+    ['pitch','decay','tone','drive'].forEach(id => {
+        const s = $(id);
+        s.addEventListener('input', () => { $(id + 'Val').textContent = s.value; });
+    });
+
+    // ---------- Params ----------
+    function params() {
+        return {
+            pitch: +$('pitch').value / 100,
+            decay: +$('decay').value / 100,
+            tone: +$('tone').value / 100,
+            drive: +$('drive').value / 100
+        };
+    }
+
+    // ---------- Synthesis (works with any AudioContext / OfflineAudioContext) ----------
+    function makeNoise(c, dur) {
+        const len = Math.floor(c.sampleRate * dur);
+        const buf = c.createBuffer(1, len, c.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        return buf;
+    }
+    function makeDriveCurve(amount) {
+        const k = amount * 6;
+        const n = 44100;
+        const curve = new Float32Array(n);
+        for (let i = 0; i < n; i++) {
+            const x = (i / n) * 2 - 1;
+            curve[i] = (1 + k) * x / (1 + k * Math.abs(x));
+        }
+        return curve;
+    }
+
+    // Build the element into a destination node at time t. Returns total duration.
+    function synthesize(c, dest, el, p, t) {
+        // Optional drive stage
+        let out = dest;
+        if (p.drive > 0.01) {
+            const ws = c.createWaveShaper();
+            ws.curve = makeDriveCurve(p.drive);
+            ws.oversample = '4x';
+            ws.connect(dest);
+            out = ws;
+        }
+        const pitchMul = 0.5 + p.pitch * 1.5;   // 0.5x .. 2x
+        const decayMul = 0.3 + p.decay * 1.7;   // 0.3x .. 2x
+        const toneMul = 0.3 + p.tone * 1.7;
+
+        if (el === 'kick') {
+            const osc = c.createOscillator();
+            osc.type = 'sine';
+            const startF = (120 + 80 * pitchMul);
+            const endF = 38 + 10 * pitchMul;
+            osc.frequency.setValueAtTime(startF, t);
+            osc.frequency.exponentialRampToValueAtTime(endF, t + 0.09 * decayMul);
+            const g = c.createGain();
+            const dur = 0.5 * decayMul;
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.9, t + 0.004);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            osc.connect(g); g.connect(out);
+            osc.start(t); osc.stop(t + dur + 0.05);
+            // click
+            const click = c.createBufferSource();
+            click.buffer = makeNoise(c, 0.01);
+            const cg = c.createGain();
+            cg.gain.setValueAtTime(0.4, t);
+            cg.gain.exponentialRampToValueAtTime(0.0001, t + 0.01);
+            click.connect(cg); cg.connect(out);
+            click.start(t); click.stop(t + 0.02);
+            return dur;
+        }
+        if (el === 'clap') {
+            const bp = c.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.value = 1200 * toneMul;
+            bp.Q.value = 1.1;
+            bp.connect(out);
+            const dur = 0.22 * decayMul;
+            [0, 0.013, 0.026].forEach(off => {
+                const src = c.createBufferSource();
+                src.buffer = makeNoise(c, 0.03);
+                const sg = c.createGain();
+                sg.gain.setValueAtTime(0.8, t + off);
+                sg.gain.exponentialRampToValueAtTime(0.001, t + off + 0.025);
+                src.connect(sg); sg.connect(bp);
+                src.start(t + off); src.stop(t + off + 0.04);
+            });
+            const g = c.createGain();
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.8, t + 0.002);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            bp.connect(g); g.connect(out);
+            return dur;
+        }
+        if (el === 'ch' || el === 'oh') {
+            const isOpen = el === 'oh';
+            const dur = (isOpen ? 0.45 : 0.05) * decayMul;
+            const src = c.createBufferSource();
+            src.buffer = makeNoise(c, dur + 0.05);
+            const hp = c.createBiquadFilter();
+            hp.type = 'highpass';
+            hp.frequency.value = (isOpen ? 7000 : 8000) * toneMul;
+            const bp = c.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.value = (isOpen ? 9000 : 10500) * toneMul;
+            bp.Q.value = 1.4;
+            const g = c.createGain();
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.7, t + 0.001);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            src.connect(hp); hp.connect(bp); bp.connect(g); g.connect(out);
+            src.start(t); src.stop(t + dur + 0.05);
+            return dur;
+        }
+        if (el === 'ride') {
+            const dur = 0.9 * decayMul;
+            const src = c.createBufferSource();
+            src.buffer = makeNoise(c, dur + 0.05);
+            const bp = c.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.value = 6000 * toneMul;
+            bp.Q.value = 2.5;
+            const hp = c.createBiquadFilter();
+            hp.type = 'highpass';
+            hp.frequency.value = 4000 * toneMul;
+            const g = c.createGain();
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.5, t + 0.002);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            src.connect(bp); bp.connect(hp); hp.connect(g); g.connect(out);
+            src.start(t); src.stop(t + dur + 0.05);
+            // ping
+            const osc = c.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.value = 5200 * pitchMul;
+            const og = c.createGain();
+            og.gain.setValueAtTime(0.0001, t);
+            og.gain.exponentialRampToValueAtTime(0.25, t + 0.002);
+            og.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.6);
+            osc.connect(og); og.connect(out);
+            osc.start(t); osc.stop(t + dur * 0.6 + 0.05);
+            return dur;
+        }
+        if (el === 'tom') {
+            const dur = 0.35 * decayMul;
+            const osc = c.createOscillator();
+            osc.type = 'sine';
+            const f0 = 200 * pitchMul;
+            osc.frequency.setValueAtTime(f0, t);
+            osc.frequency.exponentialRampToValueAtTime(f0 * 0.4, t + dur * 0.7);
+            const g = c.createGain();
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.85, t + 0.004);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            osc.connect(g); g.connect(out);
+            osc.start(t); osc.stop(t + dur + 0.05);
+            return dur;
+        }
+        if (el === 'rim') {
+            const dur = 0.05 * decayMul;
+            const osc = c.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.value = 1700 * pitchMul;
+            const g = c.createGain();
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.7, t + 0.001);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            osc.connect(g); g.connect(out);
+            osc.start(t); osc.stop(t + dur + 0.05);
+            const src = c.createBufferSource();
+            src.buffer = makeNoise(c, 0.02);
+            const hp = c.createBiquadFilter();
+            hp.type = 'highpass'; hp.frequency.value = 3000 * toneMul;
+            const ng = c.createGain();
+            ng.gain.setValueAtTime(0.4, t);
+            ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.02);
+            src.connect(hp); hp.connect(ng); ng.connect(out);
+            src.start(t); src.stop(t + 0.03);
+            return dur;
+        }
+        if (el === 'shaker') {
+            const dur = 0.09 * decayMul;
+            const src = c.createBufferSource();
+            src.buffer = makeNoise(c, dur + 0.05);
+            const hp = c.createBiquadFilter();
+            hp.type = 'highpass';
+            hp.frequency.value = 6500 * toneMul;
+            const g = c.createGain();
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.55, t + 0.004);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            src.connect(hp); hp.connect(g); g.connect(out);
+            src.start(t); src.stop(t + dur + 0.05);
+            return dur;
+        }
+        if (el === 'cowbell') {
+            const dur = 0.3 * decayMul;
+            const o1 = c.createOscillator(); o1.type = 'square'; o1.frequency.value = 540 * pitchMul;
+            const o2 = c.createOscillator(); o2.type = 'square'; o2.frequency.value = 800 * pitchMul;
+            const bp = c.createBiquadFilter();
+            bp.type = 'bandpass'; bp.frequency.value = 750 * toneMul; bp.Q.value = 2;
+            const g = c.createGain();
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.6, t + 0.002);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            o1.connect(bp); o2.connect(bp); bp.connect(g); g.connect(out);
+            o1.start(t); o2.start(t);
+            o1.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
+            return dur;
+        }
+        if (el === 'metal') {
+            const dur = 0.6 * decayMul;
+            const src = c.createBufferSource();
+            src.buffer = makeNoise(c, dur + 0.05);
+            const bp = c.createBiquadFilter();
+            bp.type = 'bandpass'; bp.frequency.value = 3200 * toneMul; bp.Q.value = 9;
+            const hp = c.createBiquadFilter();
+            hp.type = 'highpass'; hp.frequency.value = 1800 * toneMul;
+            const g = c.createGain();
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.7, t + 0.002);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            src.connect(bp); bp.connect(hp); hp.connect(g); g.connect(out);
+            src.start(t); src.stop(t + dur + 0.05);
+            return dur;
+        }
+        return 0.3;
+    }
+
+    // ---------- Live preview ----------
+    function ensureCtx() {
+        if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (ctx.state === 'suspended') ctx.resume();
+        return ctx;
+    }
+    function preview() {
+        const c = ensureCtx();
+        const p = params();
+        const master = c.createGain();
+        master.gain.value = 0.85;
+        master.connect(c.destination);
+        const dur = synthesize(c, master, current, p, c.currentTime + 0.02);
+        setStatus('Playing ' + current + ' (' + dur.toFixed(2) + 's)');
+        // visualize
+        setTimeout(() => drawLiveWave(dur), 30);
+    }
+
+    // ---------- Render to WAV ----------
+    function render() {
+        const p = params();
+        const sr = 44100;
+        // estimate duration
+        const el = current;
+        let est = 0.5;
+        if (el === 'kick') est = 0.5;
+        else if (el === 'clap') est = 0.25;
+        else if (el === 'ch') est = 0.08;
+        else if (el === 'oh') est = 0.5;
+        else if (el === 'ride') est = 1.0;
+        else if (el === 'tom') est = 0.4;
+        else if (el === 'rim') est = 0.08;
+        else if (el === 'shaker') est = 0.12;
+        else if (el === 'cowbell') est = 0.35;
+        else if (el === 'metal') est = 0.7;
+        const dur = est * (0.3 + p.decay * 1.7) + 0.1;
+        const offline = new OfflineAudioContext(1, Math.ceil(sr * dur), sr);
+        const master = offline.createGain();
+        master.gain.value = 0.85;
+        master.connect(offline.destination);
+        synthesize(offline, master, current, p, 0.01);
+        offline.startRendering().then(buf => {
+            renderedWav = bufferToWav(buf);
+            $('exportBtn').disabled = false;
+            setStatus('✓ Rendered ' + current + ' (' + (renderedWav.byteLength / 1024).toFixed(1) + ' KB) — ready to export');
+            drawBufferWave(buf);
+        }).catch(err => {
+            setStatus('❌ Render failed: ' + err.message);
+        });
+    }
+
+    function bufferToWav(buffer) {
+        const numCh = buffer.numberOfChannels;
+        const sr = buffer.sampleRate;
+        const len = buffer.length;
+        const data = buffer.getChannelData(0);
+        const bytesPerSample = 2;
+        const dataLen = len * bytesPerSample;
+        const header = new ArrayBuffer(44);
+        const view = new DataView(header);
+        function ws(off, str) { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); }
+        ws(0, 'RIFF'); view.setUint32(4, 36 + dataLen, true); ws(8, 'WAVE');
+        ws(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, numCh, true);
+        view.setUint32(24, sr, true); view.setUint32(28, sr * numCh * bytesPerSample, true);
+        view.setUint16(32, numCh * bytesPerSample, true); view.setUint16(34, 16, true);
+        ws(36, 'data'); view.setUint32(40, dataLen, true);
+        const wav = new Uint8Array(44 + dataLen);
+        wav.set(new Uint8Array(header), 0);
+        for (let i = 0; i < len; i++) {
+            const s = Math.max(-1, Math.min(1, data[i]));
+            const int16 = s < 0 ? s * 0x8000 : s * 0x7FFF;
+            wav[44 + i * 2] = int16 & 255;
+            wav[44 + i * 2 + 1] = (int16 >> 8) & 255;
+        }
+        return wav;
+    }
+
+    function exportWav() {
+        if (!renderedWav) render();
+        const blob = new Blob([renderedWav], { type: 'audio/wav' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'techno-kit_' + current + '.wav';
+        a.click();
+        URL.revokeObjectURL(url);
+        setStatus('✓ Exported techno-kit_' + current + '.wav');
+    }
+
+    // ---------- Visualizer ----------
+    const canvas = $('waveCanvas');
+    const c2d = canvas.getContext('2d');
+    function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = rect.width || 700;
+        canvas.height = 90;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    function drawIdle() {
+        c2d.fillStyle = '#111';
+        c2d.fillRect(0, 0, canvas.width, canvas.height);
+        c2d.strokeStyle = '#2a2a2a';
+        c2d.beginPath();
+        c2d.moveTo(0, canvas.height / 2);
+        c2d.lineTo(canvas.width, canvas.height / 2);
+        c2d.stroke();
+    }
+    function drawBufferWave(buf) {
+        const data = buf.getChannelData(0);
+        const len = data.length;
+        const step = Math.max(1, Math.floor(len / canvas.width));
+        c2d.fillStyle = '#111';
+        c2d.fillRect(0, 0, canvas.width, canvas.height);
+        c2d.beginPath();
+        for (let i = 0; i < canvas.width; i++) {
+            const idx = i * step;
+            const val = data[idx] || 0;
+            const y = canvas.height / 2 + val * canvas.height / 2;
+            if (i === 0) c2d.moveTo(i, y); else c2d.lineTo(i, y);
+        }
+        c2d.strokeStyle = '#8a8a8a';
+        c2d.lineWidth = 1.2;
+        c2d.stroke();
+    }
+    function drawLiveWave(dur) {
+        // simple animated decay bar for preview feedback
+        let frame = 0;
+        const total = Math.floor(dur * 30);
+        function tick() {
+            c2d.fillStyle = '#111';
+            c2d.fillRect(0, 0, canvas.width, canvas.height);
+            const prog = frame / total;
+            const amp = Math.exp(-prog * 4);
+            c2d.strokeStyle = '#8a8a8a';
+            c2d.lineWidth = 1.2;
+            c2d.beginPath();
+            for (let i = 0; i < canvas.width; i++) {
+                const x = i / canvas.width;
+                const y = canvas.height / 2 + Math.sin(x * 40 + frame * 0.5) * amp * canvas.height * 0.4 * Math.random();
+                if (i === 0) c2d.moveTo(i, y); else c2d.lineTo(i, y);
+            }
+            c2d.stroke();
+            frame++;
+            if (frame < total) requestAnimationFrame(tick);
+            else drawIdle();
+        }
+        tick();
+    }
+
+    // ---------- Misc ----------
+    function setStatus(t) { $('status').textContent = t; }
+
+    $('previewBtn').addEventListener('click', preview);
+    $('renderBtn').addEventListener('click', render);
+    $('exportBtn').addEventListener('click', exportWav);
+
+    // ---------- Init ----------
+    drawIdle();
+    setStatus('Ready — pick an element and press Preview');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Techno Hat Machine</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            background: #0d0d0d;
+            color: #ddd;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            max-width: 760px;
+            width: 100%;
+            background: #1a1a1a;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.8);
+            border: 1px solid #2a2a2a;
+        }
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 300;
+            margin-top: 0;
+            color: #b0b0b0;
+            letter-spacing: 2px;
+            border-bottom: 1px solid #2a2a2a;
+            padding-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        h1 span { background: #2a2a2a; padding: 2px 12px; border-radius: 20px; font-size: 0.8rem; color: #888; }
+        .presets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 16px 0;
+        }
+        .preset-btn {
+            background: #222;
+            color: #aaa;
+            border: 1px solid #3a3a3a;
+            padding: 7px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.78rem;
+            transition: all 0.15s;
+        }
+        .preset-btn:hover { background: #333; color: #ddd; border-color: #555; }
+        .preset-btn.active { background: #3a3a3a; color: #fff; border-color: #666; }
+        .control-group { margin: 16px 0; }
+        .control-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 20px;
+            align-items: center;
+        }
+        .control-item {
+            flex: 1 0 120px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .control-item label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: #888;
+            letter-spacing: 0.5px;
+        }
+        .control-item input[type="range"] {
+            width: 100%;
+            background: #333;
+            height: 4px;
+            border-radius: 2px;
+            -webkit-appearance: none;
+            appearance: none;
+            outline: none;
+        }
+        .control-item input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #6a6a6a;
+            cursor: pointer;
+            border: 1px solid #444;
+        }
+        .control-item .value {
+            font-size: 0.9rem;
+            color: #aaa;
+            text-align: right;
+        }
+        .sequencer {
+            background: #111;
+            border-radius: 8px;
+            padding: 14px;
+            margin: 16px 0;
+            border: 1px solid #2a2a2a;
+        }
+        .seq-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+        .seq-row:last-child { margin-bottom: 0; }
+        .row-label {
+            font-size: 0.68rem;
+            color: #777;
+            width: 46px;
+            flex-shrink: 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .cells {
+            display: grid;
+            grid-template-columns: repeat(16, 1fr);
+            gap: 3px;
+            flex: 1;
+        }
+        .cell {
+            aspect-ratio: 1;
+            background: #222;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: background 0.08s, transform 0.08s;
+            border: 1px solid transparent;
+        }
+        .cell:hover { background: #2e2e2e; }
+        .cell.beat { border-left: 1px solid #333; }
+        .cell.ch.active { background: #8a8a8a; }
+        .cell.oh.active { background: #d9a441; }
+        .cell.playing { transform: scale(1.12); border-color: #fff; }
+        .beat-ruler {
+            display: grid;
+            grid-template-columns: repeat(16, 1fr);
+            gap: 3px;
+            margin-left: 46px;
+            margin-bottom: 4px;
+        }
+        .beat-ruler div {
+            text-align: center;
+            font-size: 0.55rem;
+            color: #555;
+        }
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            background: #2a2a2a;
+            color: #ccc;
+            border: 1px solid #444;
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            transition: all 0.2s;
+            flex: 1;
+        }
+        .btn:hover { background: #3a3a3a; border-color: #666; }
+        .btn:active { transform: scale(0.97); }
+        .btn.primary { background: #3a3a3a; border-color: #666; color: #fff; }
+        .btn.primary:hover { background: #4a4a4a; }
+        .status {
+            margin-top: 12px;
+            font-size: 0.85rem;
+            color: #888;
+            text-align: center;
+            min-height: 1.5em;
+        }
+        .footer {
+            margin-top: 20px;
+            font-size: 0.7rem;
+            color: #444;
+            text-align: center;
+            border-top: 1px solid #222;
+            padding-top: 12px;
+        }
+        @media (max-width: 600px) {
+            .container { padding: 16px; }
+            .control-item { flex: 1 0 100%; }
+            .row-label { width: 38px; font-size: 0.6rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🎩 Techno Hat Machine <span>sequencer</span></h1>
+
+    <div class="presets" id="presets"></div>
+
+    <div class="control-group">
+        <div class="control-row">
+            <div class="control-item">
+                <label>Tempo (BPM)</label>
+                <input type="range" id="bpm" min="100" max="180" value="132" step="1">
+                <div class="value" id="bpmVal">132</div>
+            </div>
+            <div class="control-item">
+                <label>Swing (%)</label>
+                <input type="range" id="swing" min="50" max="75" value="58" step="1">
+                <div class="value" id="swingVal">58</div>
+            </div>
+            <div class="control-item">
+                <label>Rolls (%)</label>
+                <input type="range" id="rolls" min="0" max="100" value="15" step="1">
+                <div class="value" id="rollsVal">15</div>
+            </div>
+            <div class="control-item">
+                <label>Ghost Hats (%)</label>
+                <input type="range" id="ghost" min="0" max="100" value="20" step="1">
+                <div class="value" id="ghostVal">20</div>
+            </div>
+            <div class="control-item">
+                <label>Humanize (%)</label>
+                <input type="range" id="humanize" min="0" max="100" value="40" step="1">
+                <div class="value" id="humanizeVal">40</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="sequencer">
+        <div class="beat-ruler" id="beatRuler"></div>
+        <div class="seq-row">
+            <span class="row-label">CH</span>
+            <div class="cells" id="chCells"></div>
+        </div>
+        <div class="seq-row">
+            <span class="row-label">OH</span>
+            <div class="cells" id="ohCells"></div>
+        </div>
+    </div>
+
+    <div class="btn-row">
+        <button class="btn primary" id="playBtn">▶ Play</button>
+        <button class="btn" id="randomBtn">⟳ Randomize</button>
+        <button class="btn" id="clearBtn">✕ Clear</button>
+        <button class="btn" id="midiBtn">⬇ Export MIDI</button>
+    </div>
+
+    <div class="status" id="status">Click cells to program your hat pattern</div>
+    <div class="footer">Synthesized hats in-browser • drag MIDI into Ableton Live</div>
+</div>
+
+<script>
+(function () {
+    const STEPS = 16;
+    const $ = id => document.getElementById(id);
+
+    // ---------- State ----------
+    const pattern = {
+        ch: new Array(STEPS).fill(false),
+        oh: new Array(STEPS).fill(false)
+    };
+
+    const PRESETS = {
+        'Off-beat': {
+            bpm: 132, swing: 58, rolls: 8, ghost: 10, humanize: 35,
+            ch: [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
+            oh: [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,0]
+        },
+        'Detroit': {
+            bpm: 138, swing: 55, rolls: 35, ghost: 30, humanize: 50,
+            ch: [1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,1,1],
+            oh: [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,1]
+        },
+        'Acid': {
+            bpm: 140, swing: 60, rolls: 45, ghost: 25, humanize: 45,
+            ch: [1,0,1,1, 1,0,1,1, 1,0,1,1, 1,0,1,1],
+            oh: [0,0,0,1, 0,0,0,1, 0,0,0,1, 0,0,0,1]
+        },
+        'Hypnotic': {
+            bpm: 128, swing: 62, rolls: 20, ghost: 40, humanize: 55,
+            ch: [1,0,0,1, 0,0,1,0, 0,1,0,0, 1,0,0,1],
+            oh: [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,0]
+        },
+        'Hard': {
+            bpm: 145, swing: 52, rolls: 55, ghost: 15, humanize: 30,
+            ch: [1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,1,1],
+            oh: [0,1,1,1, 0,1,1,1, 0,1,1,1, 0,1,1,1]
+        },
+        'Minimal': {
+            bpm: 130, swing: 60, rolls: 5, ghost: 15, humanize: 40,
+            ch: [1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0],
+            oh: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0]
+        }
+    };
+
+    // ---------- UI: presets ----------
+    const presetsEl = $('presets');
+    let activePreset = null;
+    Object.keys(PRESETS).forEach(name => {
+        const b = document.createElement('button');
+        b.className = 'preset-btn';
+        b.textContent = name;
+        b.addEventListener('click', () => applyPreset(name));
+        presetsEl.appendChild(b);
+    });
+    function markPreset(name) {
+        activePreset = name;
+        presetsEl.querySelectorAll('.preset-btn').forEach(b => {
+            b.classList.toggle('active', b.textContent === name);
+        });
+    }
+    function applyPreset(name) {
+        const p = PRESETS[name];
+        if (!p) return;
+        $('bpm').value = p.bpm; $('bpmVal').textContent = p.bpm;
+        $('swing').value = p.swing; $('swingVal').textContent = p.swing;
+        $('rolls').value = p.rolls; $('rollsVal').textContent = p.rolls;
+        $('ghost').value = p.ghost; $('ghostVal').textContent = p.ghost;
+        $('humanize').value = p.humanize; $('humanizeVal').textContent = p.humanize;
+        for (let i = 0; i < STEPS; i++) {
+            pattern.ch[i] = !!p.ch[i];
+            pattern.oh[i] = !!p.oh[i];
+        }
+        renderGrid();
+        markPreset(name);
+        setStatus('Preset "' + name + '" loaded');
+    }
+
+    // ---------- UI: sliders ----------
+    ['bpm','swing','rolls','ghost','humanize'].forEach(id => {
+        const s = $(id);
+        s.addEventListener('input', () => { $(id + 'Val').textContent = s.value; });
+    });
+
+    // ---------- UI: grid ----------
+    const chCells = $('chCells');
+    const ohCells = $('ohCells');
+    const cellEls = { ch: [], oh: [] };
+
+    function buildGrid() {
+        for (let i = 0; i < STEPS; i++) {
+            const c = document.createElement('div');
+            c.className = 'cell ch' + (i % 4 === 0 ? ' beat' : '');
+            c.addEventListener('click', () => toggle('ch', i));
+            chCells.appendChild(c);
+            cellEls.ch.push(c);
+
+            const o = document.createElement('div');
+            o.className = 'cell oh' + (i % 4 === 0 ? ' beat' : '');
+            o.addEventListener('click', () => toggle('oh', i));
+            ohCells.appendChild(o);
+            cellEls.oh.push(o);
+        }
+        const ruler = $('beatRuler');
+        for (let i = 0; i < STEPS; i++) {
+            const d = document.createElement('div');
+            d.textContent = (i % 4 === 0) ? (i / 4 + 1) : '·';
+            ruler.appendChild(d);
+        }
+    }
+    function toggle(track, i) {
+        pattern[track][i] = !pattern[track][i];
+        renderGrid();
+        markPreset(null);
+    }
+    function renderGrid() {
+        for (let i = 0; i < STEPS; i++) {
+            cellEls.ch[i].classList.toggle('active', pattern.ch[i]);
+            cellEls.oh[i].classList.toggle('active', pattern.oh[i]);
+        }
+    }
+
+    // ---------- Audio ----------
+    let ctx = null, master = null, noiseBuf = null;
+    function ensureCtx() {
+        if (!ctx) {
+            ctx = new (window.AudioContext || window.webkitAudioContext)();
+            master = ctx.createGain();
+            master.gain.value = 0.8;
+            master.connect(ctx.destination);
+        }
+        if (ctx.state === 'suspended') ctx.resume();
+        return ctx;
+    }
+    function getNoise(c) {
+        if (noiseBuf) return noiseBuf;
+        const len = c.sampleRate * 2;
+        noiseBuf = c.createBuffer(1, len, c.sampleRate);
+        const d = noiseBuf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        return noiseBuf;
+    }
+    // Synthesize a hat: noise -> highpass -> bandpass (metallic) -> env
+    function playHat(time, type, vel) {
+        const c = ensureCtx();
+        const src = c.createBufferSource();
+        src.buffer = getNoise(c);
+        src.playbackRate.value = 1;
+
+        const hp = c.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = type === 'ch' ? 8200 : 7200;
+        hp.Q.value = 0.7;
+
+        const bp = c.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = type === 'ch' ? 10500 : 9000;
+        bp.Q.value = 1.4;
+
+        const g = c.createGain();
+        const decay = type === 'ch' ? 0.045 : 0.42;
+        const v = Math.max(0.001, vel);
+        g.gain.setValueAtTime(0.0001, time);
+        g.gain.exponentialRampToValueAtTime(v, time + 0.001);
+        g.gain.exponentialRampToValueAtTime(0.0001, time + decay);
+
+        src.connect(hp); hp.connect(bp); bp.connect(g); g.connect(master);
+        src.start(time);
+        src.stop(time + decay + 0.05);
+    }
+
+    // ---------- Scheduler ----------
+    let isPlaying = false;
+    let currentStep = 0;
+    let nextStepTime = 0;
+    let timerId = null;
+    const LOOKAHEAD_MS = 25;
+    const SCHEDULE_AHEAD = 0.12;
+    const highlightQueue = [];
+
+    function stepDur() { return 60 / (+$('bpm').value) / 4; }
+
+    function scheduleStep(step, time) {
+        const sd = stepDur();
+        const humanize = +$('humanize').value / 100;
+        const rollProb = +$('rolls').value / 100;
+        const ghostProb = +$('ghost').value / 100;
+
+        // swing: delay odd 16ths
+        let t = time;
+        if (step % 2 === 1) {
+            t += ((+$('swing').value - 50) / 50) * sd * 0.66;
+        }
+        // humanize timing jitter
+        t += (Math.random() * 2 - 1) * humanize * 0.012;
+
+        const baseVel = 0.55 + Math.random() * 0.25;
+        const jitter = 1 + (Math.random() * 2 - 1) * humanize * 0.25;
+
+        // Closed hat
+        if (pattern.ch[step]) {
+            const vel = Math.min(1, baseVel * jitter);
+            playHat(t, 'ch', vel);
+            if (Math.random() < rollProb) {
+                playHat(t + sd / 3, 'ch', vel * 0.7);
+                playHat(t + 2 * sd / 3, 'ch', vel * 0.5);
+            }
+        }
+        // Open hat
+        if (pattern.oh[step]) {
+            const vel = Math.min(1, baseVel * jitter * 1.05);
+            playHat(t, 'oh', vel);
+        }
+        // Ghost closed hats on empty steps
+        if (!pattern.ch[step] && !pattern.oh[step] && Math.random() < ghostProb) {
+            playHat(t, 'ch', 0.18 + Math.random() * 0.15);
+        }
+
+        // visual highlight
+        highlightQueue.push({ step: step, at: performance.now() + (t - ctx.currentTime) * 1000 });
+    }
+
+    function nextStep() {
+        currentStep = (currentStep + 1) % STEPS;
+        nextStepTime += stepDur();
+    }
+
+    function scheduler() {
+        while (nextStepTime < ctx.currentTime + SCHEDULE_AHEAD) {
+            scheduleStep(currentStep, nextStepTime);
+            nextStep();
+        }
+        timerId = setTimeout(scheduler, LOOKAHEAD_MS);
+    }
+
+    function drawHighlight() {
+        const now = performance.now();
+        cellEls.ch.forEach(c => c.classList.remove('playing'));
+        cellEls.oh.forEach(c => c.classList.remove('playing'));
+        while (highlightQueue.length && highlightQueue[0].at <= now) {
+            const h = highlightQueue.shift();
+            cellEls.ch[h.step].classList.add('playing');
+            cellEls.oh[h.step].classList.add('playing');
+        }
+        if (isPlaying) requestAnimationFrame(drawHighlight);
+    }
+
+    function start() {
+        ensureCtx();
+        isPlaying = true;
+        currentStep = 0;
+        nextStepTime = ctx.currentTime + 0.06;
+        highlightQueue.length = 0;
+        scheduler();
+        requestAnimationFrame(drawHighlight);
+        $('playBtn').textContent = '■ Stop';
+        setStatus('Playing — ' + STEPS + ' steps @ ' + $('bpm').value + ' BPM');
+    }
+    function stop() {
+        isPlaying = false;
+        clearTimeout(timerId);
+        highlightQueue.length = 0;
+        cellEls.ch.forEach(c => c.classList.remove('playing'));
+        cellEls.oh.forEach(c => c.classList.remove('playing'));
+        $('playBtn').textContent = '▶ Play';
+        setStatus('Stopped');
+    }
+
+    // ---------- Randomize / Clear ----------
+    $('randomBtn').addEventListener('click', () => {
+        const rollProb = +$('rolls').value / 100;
+        for (let i = 0; i < STEPS; i++) {
+            // stronger on beats, weaker off-beats
+            const onBeat = i % 4 === 0;
+            const offBeat = i % 2 === 0;
+            pattern.ch[i] = Math.random() < (onBeat ? 0.7 : offBeat ? 0.4 : 0.25 + rollProb * 0.2);
+            pattern.oh[i] = Math.random() < (offBeat && !onBeat ? 0.35 : 0.08);
+        }
+        renderGrid();
+        markPreset(null);
+        setStatus('Randomized hat pattern');
+    });
+    $('clearBtn').addEventListener('click', () => {
+        pattern.ch.fill(false);
+        pattern.oh.fill(false);
+        renderGrid();
+        markPreset(null);
+        setStatus('Cleared');
+    });
+
+    // ---------- MIDI export ----------
+    function writeVarLen(value) {
+        const buf = [];
+        buf.push(value & 0x7F);
+        value >>= 7;
+        while (value > 0) {
+            buf.unshift((value & 0x7F) | 0x80);
+            value >>= 7;
+        }
+        return buf;
+    }
+    function buildMidiEvents() {
+        const sd = stepDur();
+        const events = [];
+        const humanize = +$('humanize').value / 100;
+        const rollProb = +$('rolls').value / 100;
+        for (let step = 0; step < STEPS; step++) {
+            let t = step * sd;
+            if (step % 2 === 1) t += ((+$('swing').value - 50) / 50) * sd * 0.66;
+            t += (Math.random() * 2 - 1) * humanize * 0.012;
+            const vel = Math.round((0.6 + Math.random() * 0.3) * 127);
+            if (pattern.ch[step]) {
+                events.push({ t: t, note: 42, vel: vel });
+                if (Math.random() < rollProb) {
+                    events.push({ t: t + sd / 3, note: 42, vel: Math.round(vel * 0.7) });
+                    events.push({ t: t + 2 * sd / 3, note: 42, vel: Math.round(vel * 0.5) });
+                }
+            }
+            if (pattern.oh[step]) {
+                events.push({ t: t, note: 46, vel: Math.round(vel * 1.05) });
+            }
+        }
+        events.sort((a, b) => a.t - b.t);
+        return events;
+    }
+    function exportMidi() {
+        const events = buildMidiEvents();
+        if (!events.length) { setStatus('Nothing to export — program some hats first'); return; }
+        const tempo = +$('bpm').value;
+        const division = 480;
+        const ticksPerBeat = division;
+        const sd = stepDur();
+
+        const header = [0x4D,0x54,0x68,0x64,0,0,0,6,0,0,0,1,(division>>8)&0xFF,division&0xFF];
+        let trackData = [];
+        // tempo meta
+        const mpb = Math.round(60000000 / tempo);
+        trackData.push(0x00, 0xFF, 0x51, 0x03, (mpb>>16)&0xFF, (mpb>>8)&0xFF, mpb&0xFF);
+        // time signature 4/4
+        trackData.push(0x00, 0xFF, 0x58, 0x04, 0x04, 0x02, 0x18, 0x08);
+        // track name
+        const nameBytes = [];
+        const name = 'Techno Hats';
+        for (let i = 0; i < name.length; i++) nameBytes.push(name.charCodeAt(i));
+        trackData.push(0x00, 0xFF, 0x03, nameBytes.length, ...nameBytes);
+
+        let lastTick = 0;
+        for (const ev of events) {
+            const tick = Math.round(ev.t / sd * (ticksPerBeat / 4));
+            const delta = tick - lastTick;
+            lastTick = tick;
+            const dur = Math.round(sd / sd * (ticksPerBeat / 4) * 0.5); // short note
+            trackData.push(...writeVarLen(delta), 0x90, ev.note, Math.min(127, ev.vel));
+            trackData.push(...writeVarLen(dur), 0x80, ev.note, 0);
+        }
+        trackData.push(0x00, 0xFF, 0x2F, 0x00);
+
+        const trackChunk = [0x4D,0x54,0x72,0x6B,
+            (trackData.length>>24)&0xFF,(trackData.length>>16)&0xFF,(trackData.length>>8)&0xFF,trackData.length&0xFF,
+            ...trackData];
+        const full = new Uint8Array([...header, ...trackChunk]);
+        const blob = new Blob([full], { type: 'audio/midi' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'techno-hats_' + tempo + 'bpm.mid';
+        a.click();
+        URL.revokeObjectURL(url);
+        setStatus('✓ Exported MIDI (' + events.length + ' events)');
+    }
+
+    // ---------- Misc ----------
+    function setStatus(t) { $('status').textContent = t; }
+
+    $('playBtn').addEventListener('click', () => { isPlaying ? stop() : start(); });
+    $('midiBtn').addEventListener('click', exportMidi);
+
+    // ---------- Init ----------
+    buildGrid();
+    applyPreset('Off-beat');
+    setStatus('Preset "Off-beat" loaded — click cells or press Play');
+})();
+</script>
+</body>
+</html>
