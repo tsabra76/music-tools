@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Techno Hat Loop Generator — 50 Open/Closed Hat Loops</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            background: #0d0d0d;
+            color: #ddd;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: #1a1a1a;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.8);
+            border: 1px solid #2a2a2a;
+        }
+        h1 {
+            font-size: 1.6rem;
+            font-weight: 300;
+            margin-top: 0;
+            color: #b0b0b0;
+            letter-spacing: 2px;
+            border-bottom: 1px solid #2a2a2a;
+            padding-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        h1 span { background: #2a2a2a; padding: 2px 12px; border-radius: 20px; font-size: 0.75rem; color: #888; }
+        .info {
+            background: #111;
+            border: 1px solid #2a2a2a;
+            border-radius: 8px;
+            padding: 14px;
+            margin: 16px 0;
+            font-size: 0.82rem;
+            color: #999;
+            line-height: 1.5;
+        }
+        .info strong { color: #ccc; }
+        .category-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 16px 0;
+        }
+        .cat-btn {
+            background: #222;
+            color: #aaa;
+            border: 1px solid #3a3a3a;
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.72rem;
+            transition: all 0.15s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .cat-btn:hover { background: #333; color: #ddd; border-color: #555; }
+        .cat-btn.active { background: #3a3a3a; color: #fff; border-color: #666; }
+        .loop-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 10px;
+            margin: 16px 0;
+        }
+        .loop-card {
+            background: #111;
+            border: 1px solid #2a2a2a;
+            border-radius: 8px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .loop-card:hover { border-color: #555; background: #1a1a1a; }
+        .loop-card.selected { border-color: #d9a441; background: #1a1a1a; }
+        .loop-card .name {
+            font-size: 0.82rem;
+            color: #ccc;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+        .loop-card .meta {
+            font-size: 0.68rem;
+            color: #666;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .loop-card .meta span { white-space: nowrap; }
+        .loop-card .pattern-preview {
+            display: grid;
+            grid-template-columns: repeat(16, 1fr);
+            gap: 2px;
+            margin-top: 8px;
+        }
+        .loop-card .pattern-preview .cell {
+            aspect-ratio: 1;
+            background: #222;
+            border-radius: 2px;
+        }
+        .loop-card .pattern-preview .cell.ch-on { background: #6a6a6a; }
+        .loop-card .pattern-preview .cell.oh-on { background: #d9a441; }
+        .loop-card .pattern-preview .cell.both-on { background: #e8c55a; }
+        .loop-card .pattern-preview .cell.beat { border-left: 1px solid #333; }
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin: 16px 0;
+            flex-wrap: wrap;
+        }
+        .btn {
+            background: #2a2a2a;
+            color: #ccc;
+            border: 1px solid #444;
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            transition: all 0.2s;
+            flex: 1;
+            min-width: 140px;
+        }
+        .btn:hover { background: #3a3a3a; border-color: #666; }
+        .btn:active { transform: scale(0.97); }
+        .btn.primary { background: #3a3a3a; border-color: #666; color: #fff; }
+        .btn.primary:hover { background: #4a4a4a; }
+        .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #222;
+            border-radius: 3px;
+            margin: 10px 0;
+            overflow: hidden;
+            display: none;
+        }
+        .progress-bar .fill {
+            height: 100%;
+            background: linear-gradient(90deg, #d9a441, #e8c55a);
+            border-radius: 3px;
+            transition: width 0.3s;
+            width: 0%;
+        }
+        .status {
+            margin-top: 12px;
+            font-size: 0.85rem;
+            color: #888;
+            text-align: center;
+            min-height: 1.5em;
+        }
+        .player-controls {
+            background: #111;
+            border: 1px solid #2a2a2a;
+            border-radius: 8px;
+            padding: 14px;
+            margin: 16px 0;
+            display: none;
+        }
+        .player-controls.active { display: block; }
+        .player-controls .loop-name {
+            font-size: 0.9rem;
+            color: #d9a441;
+            margin-bottom: 8px;
+        }
+        .player-controls .btn-row {
+            display: flex;
+            gap: 8px;
+        }
+        .player-controls .btn { flex: none; min-width: 100px; }
+        .visualizer {
+            width: 100%;
+            height: 60px;
+            background: #0a0a0a;
+            border-radius: 6px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+        .visualizer canvas { width: 100%; height: 100%; display: block; }
+        .footer {
+            margin-top: 20px;
+            font-size: 0.7rem;
+            color: #444;
+            text-align: center;
+            border-top: 1px solid #222;
+            padding-top: 12px;
+        }
+        @media (max-width: 600px) {
+            .container { padding: 16px; }
+            .loop-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🎩 Techno Hat Loop Generator <span>50 loops</span></h1>
+
+    <div class="info">
+        <strong>Techno Percussion Samples Vol. 1</strong> — 50 Open/Closed Hat Loops<br>
+        WAV 24-bit · 48 kHz · 1–4 bars · Zipped for packaging · $3.99<br>
+        Each loop is synthesized in-browser with unique patterns, swing, rolls, and ghost hats.
+    </div>
+
+    <div class="category-tabs" id="categoryTabs"></div>
+
+    <div class="loop-grid" id="loopGrid"></div>
+
+    <div class="player-controls" id="playerControls">
+        <div class="loop-name" id="playerName">—</div>
+        <div class="btn-row">
+            <button class="btn primary" id="playBtn">▶ Preview</button>
+            <button class="btn" id="stopBtn">■ Stop</button>
+        </div>
+        <div class="visualizer"><canvas id="vizCanvas"></canvas></div>
+    </div>
+
+    <div class="controls">
+        <button class="btn primary" id="exportAllBtn">⬇ Export All 50 WAVs (ZIP)</button>
+        <button class="btn" id="exportSelectedBtn" disabled>⬇ Export Selected WAV</button>
+    </div>
+
+    <div class="progress-bar" id="progressBar"><div class="fill" id="progressFill"></div></div>
+
+    <div class="status" id="status">Select a loop to preview, or export all 50 as a ZIP</div>
+    <div class="footer">Synthesized hats in-browser · 24-bit 48 kHz WAV · JSZip packaging</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+(function () {
+    const $ = id => document.getElementById(id);
+
+    const LOOPS = [
+        { id: 1,  name: "Off-Beat Classic",       category: "Off-Beat",   bpm: 132, bars: 1, swing: 58, rolls: 8,  ghost: 10, humanize: 35, ch: [1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0], oh: [0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0] },
+        { id: 2,  name: "Off-Beat Tight",          category: "Off-Beat",   bpm: 134, bars: 1, swing: 55, rolls: 5,  ghost: 8,  humanize: 30, ch: [1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0], oh: [0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0] },
+        { id: 3,  name: "Off-Beat Double",         category: "Off-Beat",   bpm: 130, bars: 2, swing: 60, rolls: 12, ghost: 15, humanize: 40, ch: [1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0], oh: [0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0] },
+        { id: 4,  name: "Off-Beat Ghostly",        category: "Off-Beat",   bpm: 128, bars: 2, swing: 62, rolls: 6,  ghost: 35, humanize: 50, ch: [1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0], oh: [0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0] },
+        { id: 5,  name: "Off-Beat Triplet Feel",   category: "Off-Beat",   bpm: 136, bars: 1, swing: 65, rolls: 20, ghost: 12, humanize: 38, ch: [1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0], oh: [0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0] },
+        { id: 6,  name: "Off-Beat Sparse",         category: "Off-Beat",   bpm: 126, bars: 2, swing: 56, rolls: 4,  ghost: 5,  humanize: 28, ch: [1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0], oh: [0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0] },
+        { id: 7,  name: "Off-Beat Dense",          category: "Off-Beat",   bpm: 138, bars: 1, swing: 54, rolls: 18, ghost: 22, humanize: 42, ch: [1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0], oh: [0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0] },
+        { id: 8,  name: "Off-Beat Extended",       category: "Off-Beat",   bpm: 130, bars: 4, swing: 58, rolls: 10, ghost: 18, humanize: 45, ch: [1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0], oh: [0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0] },
+        { id: 9,  name: "Off-Beat Syncopated",     category: "Off-Beat",   bpm: 134, bars: 2, swing: 60, rolls: 14, ghost: 25, humanize: 48, ch: [1,0,0,1,0,0,1,0,1,0,0,1,0,0,1,0], oh: [0,0,1,0,0,1,0,0,0,0,1,0,0,1,0,0] },
+        { id: 10, name: "Off-Beat Ambient",        category: "Off-Beat",   bpm: 122, bars: 4, swing: 64, rolls: 3,  ghost: 30, humanize: 55, ch: [1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0], oh: [0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0] },
+        { id: 11, name: "Detroit Four-Floor",      category: "Detroit",    bpm: 138, bars: 1, swing: 55, rolls: 35, ghost: 30, humanize: 50, ch: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1], oh: [0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,1] },
+        { id: 12, name: "Detroit Rolling",         category: "Detroit",    bpm: 140, bars: 2, swing: 52, rolls: 45, ghost: 25, humanize: 45, ch: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1], oh: [0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0] },
+        { id: 13, name: "Detroit Stabs",           category: "Detroit",    bpm: 136, bars: 1, swing: 58, rolls: 28, ghost: 35, humanize: 52, ch: [1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,1], oh: [0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1] },
+        { id: 14, name: "Detroit Mechanical",      category: "Detroit",    bpm: 142, bars: 2, swing: 50, rolls: 40, ghost: 20, humanize: 38, ch: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1], oh: [0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0] },
+        { id: 15, name: "Detroit Dub",             category: "Detroit",    bpm: 132, bars: 2, swing: 62, rolls: 22, ghost: 40, humanize: 55, ch: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1], oh: [0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0] },
+        { id: 16, name: "Detroit Acid",            category: "Detroit",    bpm: 144, bars: 1, swing: 54, rolls: 50, ghost: 18, humanize: 42, ch: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1], oh: [0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,1] },
+        { id: 17, name: "Detroit Extended",        category: "Detroit",    bpm: 138, bars: 4, swing: 56, rolls: 32, ghost: 28, humanize: 48, ch: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1], oh: [0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0] },
+        { id: 18, name: "Detroit Minimal",         category: "Detroit",    bpm: 134, bars: 2, swing: 58, rolls: 15, ghost: 22, humanize: 44, ch: [1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0], oh: [0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1] },
+        { id: 19, name: "Acid Triplet Roll",       category: "Acid",       bpm: 140, bars: 1, swing: 60, rolls: 45, ghost: 25, humanize: 45, ch: [1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,1], oh: [0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1] },
+        { id: 20, name: "Acid 303 Feel",           category: "Acid",       bpm: 142, bars: 2, swing: 58, rolls: 55, ghost: 20, humanize: 40, ch: [1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,1], oh: [0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1] },
+        { id: 21, name: "Acid Resonant",           category: "Acid",       bpm: 138, bars: 1, swing: 62, rolls: 40, ghost: 30, humanize: 48, ch: [1,1,0,1,1,0,1,1,1,1,0,1,1,0,1,1], oh: [0,0,1,0,0,1,0,0,0,0,1,0,0,1,0,0] },
+        { id: 22, name: "Acid Squelch",            category: "Acid",       bpm: 144, bars: 2, swing: 56, rolls: 60, ghost: 15, humanize: 35, ch: [1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,1], oh: [0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1] },
+        { id: 23, name: "Acid Phatt",              category: "Acid",       bpm: 136, bars: 1, swing: 64, rolls: 38, ghost: 28, humanize: 50, ch: [1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,1], oh: [0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1] },
+        { id: 24, name: "Acid Extended",           category: "Acid",       bpm: 140, bars: 4, swing: 58, rolls: 48, ghost: 22, humanize: 42, ch: [1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,1], oh: [0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1] },
+        { id: 25, name: "Acid Breakdown",          category: "Acid",       bpm: 134, bars: 2, swing: 60, rolls: 35, ghost: 32, humanize: 46, ch: [1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,1], oh: [0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1] },
+        { id: 26, name: "Acid Dark",               category: "Acid",       bpm: 132, bars: 2, swing: 62, rolls: 30, ghost: 38, humanize: 52, ch: [1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,1], oh: [0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1] },
+        { id: 27, name: "Hypnotic Loop",           category: "Hypnotic",   bpm: 128, bars: 2, swing: 62, rolls: 20, ghost: 40, humanize: 55, ch: [1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1], oh: [0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0] },
+        { id: 28, name: "Hypnotic Spiral",         category: "Hypnotic",   bpm: 126, bars: 4, swing: 64, rolls: 15, ghost: 45, humanize: 58, ch: [1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1], oh: [0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0] },
+        { id: 29, name: "Hypnotic Trance",         category: "Hypnotic",   bpm: 132, bars: 2, swing: 60, rolls: 25, ghost: 35, humanize: 50, ch: [1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1], oh: [0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0] },
+        { id: 30, name: "Hypnotic Minimal",        category: "Hypnotic",   bpm: 124, bars: 2, swing: 66, rolls: 10, ghost: 42, humanize: 56, ch: [1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1], oh: [0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0] },
+        { id: 31, name: "Hypnotic Dub Techno",     category: "Hypnotic",   bpm: 122, bars: 4, swing: 68, rolls: 8,  ghost: 48, humanize: 60, ch: [1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1], oh: [0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0] },
+        { id: 32, name: "Hypnotic Peak",           category: "Hypnotic",   bpm: 134, bars: 2, swing: 58, rolls: 22, ghost: 38, humanize: 52, ch: [1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1], oh: [0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0] },
+        { id: 33, name: "Hypnotic Polyrhythmic",   category: "Hypnotic",   bpm: 130, bars: 2, swing: 60, rolls: 18, ghost: 36, humanize: 48, ch: [1,0,0,1,0,1,0,0,1,0,0,1,0,1,0,0], oh: [0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0] },
+        { id: 34, name: "Hypnotic Ambient",        category: "Hypnotic",   bpm: 120, bars: 4, swing: 70, rolls: 5,  ghost: 50, humanize: 62, ch: [1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1], oh: [0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0] },
+        { id: 35, name: "Hard Four-Floor",         category: "Hard",       bpm: 145, bars: 1, swing: 52, rolls: 55, ghost: 15, humanize: 30, ch: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1], oh: [0,1,1,1,0,1,1,1,0,1,1,1,0,1,1,1] },
+        { id: 36, name: "Hard Industrial",         category: "Hard",       bpm: 148, bars: 2, swing: 50, rolls: 60, ghost: 12, humanize: 25, ch: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1], oh: [0,1,1,1,0,1,1,1,0,1,1,1,0,1,1,1] },
+        { id: 37, name: "Hard Rage",               category: "Hard",       bpm: 150, bars: 1, swing: 48, rolls: 65, ghost: 10, humanize: 22, ch: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1], oh: [0,1,1,1,0,1,1,1,0,1,1,1,0,1,1,1] },
+        { id: 38, name: "Hard Schranz",            category: "Hard",       bpm: 146, bars: 2, swing: 50, rolls: 58, ghost: 14, humanize: 28, ch: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1], oh: [0,1,1,1,0,1,1,1,0,1,1,1,0,1,1,1] },
+        { id: 39, name: "Hard Dark",               category: "Hard",       bpm: 142, bars: 2, swing: 54, rolls: 48, ghost: 18, humanize: 32, ch: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1], oh: [0,1,1,1,0,1,1,1,0,1,1,1,0,1,1,1] },
+        { id: 40, name: "Hard Extended",           category: "Hard",       bpm: 144, bars: 4, swing: 52, rolls: 52, ghost: 16, humanize: 30, ch: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1], oh: [0,1,1,1,0,1,1,1,0,1,1,1,0,1,1,1] },
+        { id: 41, name: "Minimal Pulse",           category: "Minimal",    bpm: 130, bars: 2, swing: 60, rolls: 5,  ghost: 15, humanize: 40, ch: [1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0], oh: [0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0] },
+        { id: 42, name: "Minimal Micro",           category: "Minimal",    bpm: 128, bars: 2, swing: 62, rolls: 3,  ghost: 12, humanize: 38, ch: [1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0], oh: [0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0] },
+        { id: 43, name: "Minimal Dub",             category: "Minimal",    bpm: 124, bars: 4, swing: 66, rolls: 2,  ghost: 20, humanize: 48, ch: [1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0], oh: [0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0] },
+        { id: 44, name: "Minimal Techno",          category: "Minimal",    bpm: 132, bars: 2, swing: 58, rolls: 8,  ghost: 18, humanize: 42, ch: [1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0], oh: [0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0] },
+        { id: 45, name: "Minimal Extended",        category: "Minimal",    bpm: 126, bars: 4, swing: 64, rolls: 4,  ghost: 16, humanize: 44, ch: [1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0], oh: [0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0] },
+        { id: 46, name: "Minimal Dark",            category: "Minimal",    bpm: 122, bars: 4, swing: 68, rolls: 2,  ghost: 22, humanize: 50, ch: [1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0], oh: [0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0] },
+        { id: 47, name: "Garage Shuffle",          category: "Garage",     bpm: 136, bars: 2, swing: 68, rolls: 15, ghost: 25, humanize: 45, ch: [1,0,0,1,0,0,1,0,1,0,0,1,0,0,1,0], oh: [0,0,1,0,0,1,0,0,0,0,1,0,0,1,0,0] },
+        { id: 48, name: "2-Step UK",               category: "Garage",     bpm: 132, bars: 2, swing: 66, rolls: 12, ghost: 28, humanize: 48, ch: [1,0,0,1,0,0,1,0,1,0,0,1,0,0,1,0], oh: [0,0,1,0,0,1,0,0,0,0,1,0,0,1,0,0] },
+        { id: 49, name: "Breakbeat Chop",          category: "Breakbeat",  bpm: 140, bars: 2, swing: 55, rolls: 30, ghost: 20, humanize: 38, ch: [1,0,1,0,1,1,0,1,1,0,1,0,1,1,0,1], oh: [0,1,0,1,0,0,1,0,0,1,0,1,0,0,1,0] },
+        { id: 50, name: "Breakbeat Jungle",        category: "Breakbeat",  bpm: 145, bars: 2, swing: 52, rolls: 40, ghost: 15, humanize: 32, ch: [1,0,1,0,1,1,0,1,1,0,1,0,1,1,0,1], oh: [0,1,0,1,0,0,1,0,0,1,0,1,0,0,1,0] }
+    ];
+
+    const CATEGORIES = ["All", ...new Set(LOOPS.map(l => l.category))];
+    let activeCategory = "All";
+    let selectedLoop = null;
+
+    const tabsEl = $('categoryTabs');
+    CATEGORIES.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.className = 'cat-btn' + (cat === activeCategory ? ' active' : '');
+        btn.textContent = cat;
+        btn.addEventListener('click', () => {
+            activeCategory = cat;
+            tabsEl.querySelectorAll('.cat-btn').forEach(b => b.classList.toggle('active', b.textContent === cat));
+            renderGrid();
+        });
+        tabsEl.appendChild(btn);
+    });
+
+    const gridEl = $('loopGrid');
+    function renderGrid() {
+        gridEl.innerHTML = '';
+        const filtered = activeCategory === "All" ? LOOPS : LOOPS.filter(l => l.category === activeCategory);
+        filtered.forEach(loop => {
+            const card = document.createElement('div');
+            card.className = 'loop-card' + (selectedLoop && selectedLoop.id === loop.id ? ' selected' : '');
+            card.innerHTML = `
+                <div class="name">${loop.id}. ${loop.name}</div>
+                <div class="meta">
+                    <span>${loop.bpm} BPM</span>
+                    <span>${loop.bars} bar${loop.bars > 1 ? 's' : ''}</span>
+                    <span>Swing ${loop.swing}%</span>
+                    <span>Rolls ${loop.rolls}%</span>
+                </div>
+                <div class="pattern-preview">
+                    ${loop.ch.map((v, i) => {
+                        const cls = v && loop.oh[i] ? 'both-on' : v ? 'ch-on' : loop.oh[i] ? 'oh-on' : '';
+                        return `<div class="cell ${cls}${i % 4 === 0 ? ' beat' : ''}"></div>`;
+                    }).join('')}
+                </div>
+            `;
+            card.addEventListener('click', () => selectLoop(loop));
+            gridEl.appendChild(card);
+        });
+    }
+
+    function selectLoop(loop) {
+        selectedLoop = loop;
+        renderGrid();
+        $('playerControls').classList.add('active');
+        $('playerName').textContent = `${loop.id}. ${loop.name} — ${loop.bpm} BPM · ${loop.bars} bar${loop.bars > 1 ? 's' : ''}`;
+        $('exportSelectedBtn').disabled = false;
+        setStatus(`Selected: ${loop.name}`);
+    }
+
+    let audioCtx = null;
+    let noiseBuffer = null;
+
+    function ensureCtx() {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+    }
+
+    function getNoise(c) {
+        if (noiseBuffer) return noiseBuffer;
+        const len = c.sampleRate * 2;
+        noiseBuffer = c.createBuffer(1, len, c.sampleRate);
+        const d = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        return noiseBuffer;
+    }
+
+    function playHat(c, dest, time, type, vel) {
+        const src = c.createBufferSource();
+        src.buffer = getNoise(c);
+        src.playbackRate.value = 1;
+        const hp = c.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = type === 'ch' ? 8200 : 7200;
+        hp.Q.value = 0.7;
+        const bp = c.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = type === 'ch' ? 10500 : 9000;
+        bp.Q.value = 1.4;
+        const g = c.createGain();
+        const decay = type === 'ch' ? 0.045 : 0.42;
+        const v = Math.max(0.001, vel);
+        g.gain.setValueAtTime(0.0001, time);
+        g.gain.exponentialRampToValueAtTime(v, time + 0.001);
+        g.gain.exponentialRampToValueAtTime(0.0001, time + decay);
+        src.connect(hp); hp.connect(bp); bp.connect(g); g.connect(dest);
+        src.start(time);
+        src.stop(time + decay + 0.05);
+    }
+
+    function scheduleLoop(c, dest, loop, startTime) {
+        const sd = 60 / loop.bpm / 4;
+        const totalSteps = loop.bars * 16;
+        const humanize = loop.humanize / 100;
+        const rollProb = loop.rolls / 100;
+        const ghostProb = loop.ghost / 100;
+        for (let step = 0; step < totalSteps; step++) {
+            const patStep = step % 16;
+            let t = startTime + step * sd;
+            if (patStep % 2 === 1) t += ((loop.swing - 50) / 50) * sd * 0.66;
+            t += (Math.random() * 2 - 1) * humanize * 0.012;
+            const baseVel = 0.55 + Math.random() * 0.25;
+            const jitter = 1 + (Math.random() * 2 - 1) * humanize * 0.25;
+            if (loop.ch[patStep]) {
+                const vel = Math.min(1, baseVel * jitter);
+                playHat(c, dest, t, 'ch', vel);
+                if (Math.random() < rollProb) {
+                    playHat(c, dest, t + sd / 3, 'ch', vel * 0.7);
+                    playHat(c, dest, t + 2 * sd / 3, 'ch', vel * 0.5);
+                }
+            }
+            if (loop.oh[patStep]) {
+                const vel = Math.min(1, baseVel * jitter * 1.05);
+                playHat(c, dest, t, 'oh', vel);
+            }
+            if (!loop.ch[patStep] && !loop.oh[patStep] && Math.random() < ghostProb) {
+                playHat(c, dest, t, 'ch', 0.18 + Math.random() * 0.15);
+            }
+        }
+    }
+
+    let isPlaying = false;
+    let playTimer = null;
+
+    function previewLoop() {
+        if (!selectedLoop) return;
+        stopPreview();
+        const c = ensureCtx();
+        const master = c.createGain();
+        master.gain.value = 0.8;
+        master.connect(c.destination);
+        const totalSteps = selectedLoop.bars * 16;
+        const sd = 60 / selectedLoop.bpm / 4;
+        const duration = totalSteps * sd + 0.5;
+        scheduleLoop(c, master, selectedLoop, c.currentTime + 0.05);
+        isPlaying = true;
+        $('playBtn').textContent = '■ Playing...';
+        setStatus(`Previewing: ${selectedLoop.name} (${duration.toFixed(1)}s)`);
+        playTimer = setTimeout(() => {
+            isPlaying = false;
+            $('playBtn').textContent = '▶ Preview';
+            setStatus(`Finished: ${selectedLoop.name}`);
+        }, duration * 1000);
+    }
+
+    function stopPreview() {
+        isPlaying = false;
+        clearTimeout(playTimer);
+        $('playBtn').textContent = '▶ Preview';
+    }
+
+    $('playBtn').addEventListener('click', previewLoop);
+    $('stopBtn').addEventListener('click', stopPreview);
+
+    function renderLoopToWav(loop) {
+        const sr = 48000;
+        const totalSteps = loop.bars * 16;
+        const sd = 60 / loop.bpm / 4;
+        const dur = totalSteps * sd + 0.6;
+        const numSamples = Math.ceil(sr * dur);
+        const offline = new OfflineAudioContext(1, numSamples, sr);
+        const master = offline.createGain();
+        master.gain.value = 0.85;
+        master.connect(offline.destination);
+        scheduleLoop(offline, master, loop, 0.02);
+        return offline.startRendering().then(buf => bufferToWav24(buf));
+    }
+
+    function bufferToWav24(buffer) {
+        const numCh = buffer.numberOfChannels;
+        const sr = buffer.sampleRate;
+        const len = buffer.length;
+        const data = buffer.getChannelData(0);
+        const bytesPerSample = 3;
+        const dataLen = len * bytesPerSample;
+        const header = new ArrayBuffer(44);
+        const view = new DataView(header);
+        function ws(off, str) { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); }
+        ws(0, 'RIFF');
+        view.setUint32(4, 36 + dataLen, true);
+        ws(8, 'WAVE');
+        ws(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, numCh, true);
+        view.setUint32(24, sr, true);
+        view.setUint32(28, sr * numCh * bytesPerSample, true);
+        view.setUint16(32, numCh * bytesPerSample, true);
+        view.setUint16(34, 24, true);
+        ws(36, 'data');
+        view.setUint32(40, dataLen, true);
+        const wav = new Uint8Array(44 + dataLen);
+        wav.set(new Uint8Array(header), 0);
+        for (let i = 0; i < len; i++) {
+            const s = Math.max(-1, Math.min(1, data[i]));
+            const int24 = Math.round(s < 0 ? s * 0x800000 : s * 0x7FFFFF);
+            wav[44 + i * 3]     = int24 & 0xFF;
+            wav[44 + i * 3 + 1] = (int24 >> 8) & 0xFF;
+            wav[44 + i * 3 + 2] = (int24 >> 16) & 0xFF;
+        }
+        return wav;
+    }
+
+    function exportSingle() {
+        if (!selectedLoop) return;
+        setStatus('Rendering...');
+        renderLoopToWav(selectedLoop).then(wav => {
+            const blob = new Blob([wav], { type: 'audio/wav' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `hat_loop_${String(selectedLoop.id).padStart(2,'0')}_${selectedLoop.name.replace(/[^a-zA-Z0-9]/g, '_')}.wav`;
+            a.click();
+            URL.revokeObjectURL(url);
+            setStatus(`✓ Exported: hat_loop_${selectedLoop.id}.wav (24-bit 48kHz)`);
+        });
+    }
+
+    $('exportSelectedBtn').addEventListener('click', exportSingle);
+
+    function exportAll() {
+        setStatus('Rendering 50 loops...');
+        $('progressBar').style.display = 'block';
+        $('progressFill').style.width = '0%';
+        const zip = new JSZip();
+        const folder = zip.folder("Techno_Percussion_Samples_Vol1_Hat_Loops");
+        folder.file("README.txt",
+`Techno Percussion Samples Vol. 1\n50 Open/Closed Hat Loops\nWAV 24-bit · 48 kHz\n\nCreated with Techno Hat Loop Generator\ntsabra.gumroad.com | tareks.bandcamp.com\n\nLoop list:\n${LOOPS.map(l => `  ${String(l.id).padStart(2,'0')}. ${l.name} — ${l.bpm} BPM, ${l.bars} bar${l.bars > 1 ? 's' : ''}`).join('\n')}
+`);
+        let completed = 0;
+        const total = LOOPS.length;
+        const promises = LOOPS.map(loop => {
+            return renderLoopToWav(loop).then(wav => {
+                const filename = `${String(loop.id).padStart(2, '0')}_${loop.name.replace(/[^a-zA-Z0-9]/g, '_')}.wav`;
+                folder.file(filename, wav);
+                completed++;
+                $('progressFill').style.width = Math.round((completed / total) * 100) + '%';
+                setStatus(`Rendering... ${completed}/${total}`);
+            });
+        });
+        Promise.all(promises).then(() => {
+            setStatus('Zipping...');
+            return zip.generateAsync({ type: 'blob' });
+        }).then(blob => {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Techno_Percussion_Samples_Vol1_Hat_Loops.zip';
+            a.click();
+            URL.revokeObjectURL(url);
+            setStatus('✓ Exported all 50 loops as ZIP (24-bit 48kHz WAV)');
+            $('progressFill').style.width = '100%';
+        }).catch(err => {
+            setStatus('❌ Error: ' + err.message);
+        });
+    }
+
+    $('exportAllBtn').addEventListener('click', exportAll);
+
+    const vizCanvas = $('vizCanvas');
+    const c2d = vizCanvas.getContext('2d');
+    function resizeViz() {
+        const rect = vizCanvas.parentElement.getBoundingClientRect();
+        vizCanvas.width = rect.width || 800;
+        vizCanvas.height = 60;
+    }
+    resizeViz();
+    window.addEventListener('resize', resizeViz);
+    function drawIdleViz() {
+        c2d.fillStyle = '#0a0a0a';
+        c2d.fillRect(0, 0, vizCanvas.width, vizCanvas.height);
+        c2d.strokeStyle = '#2a2a2a';
+        c2d.beginPath();
+        c2d.moveTo(0, vizCanvas.height / 2);
+        c2d.lineTo(vizCanvas.width, vizCanvas.height / 2);
+        c2d.stroke();
+    }
+    drawIdleViz();
+
+    function setStatus(t) { $('status').textContent = t; }
+
+    renderGrid();
+    setStatus('Select a loop to preview, or export all 50 as a ZIP');
+})();
+</script>
+</body>
+</html>

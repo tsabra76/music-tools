@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200" width="1200" height="1200">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0d0d0d"/>
+      <stop offset="50%" style="stop-color:#1a1a1a"/>
+      <stop offset="100%" style="stop-color:#0d0d0d"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#d9a441"/>
+      <stop offset="50%" style="stop-color:#e8c55a"/>
+      <stop offset="100%" style="stop-color:#d9a441"/>
+    </linearGradient>
+    <linearGradient id="silver" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#6a6a6a"/>
+      <stop offset="50%" style="stop-color:#8a8a8a"/>
+      <stop offset="100%" style="stop-color:#6a6a6a"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+      <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="softGlow">
+      <feGaussianBlur stdDeviation="8" result="coloredBlur"/>
+      <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="1200" height="1200" fill="url(#bg)"/>
+  <g opacity="0.06">
+    <line x1="0" y1="200" x2="1200" y2="200" stroke="#fff" stroke-width="0.5"/>
+    <line x1="0" y1="400" x2="1200" y2="400" stroke="#fff" stroke-width="0.5"/>
+    <line x1="0" y1="600" x2="1200" y2="600" stroke="#fff" stroke-width="0.5"/>
+    <line x1="0" y1="800" x2="1200" y2="800" stroke="#fff" stroke-width="0.5"/>
+    <line x1="0" y1="1000" x2="1200" y2="1000" stroke="#fff" stroke-width="0.5"/>
+    <line x1="200" y1="0" x2="200" y2="1200" stroke="#fff" stroke-width="0.5"/>
+    <line x1="400" y1="0" x2="400" y2="1200" stroke="#fff" stroke-width="0.5"/>
+    <line x1="600" y1="0" x2="600" y2="1200" stroke="#fff" stroke-width="0.5"/>
+    <line x1="800" y1="0" x2="800" y2="1200" stroke="#fff" stroke-width="0.5"/>
+    <line x1="1000" y1="0" x2="1000" y2="1200" stroke="#fff" stroke-width="0.5"/>
+  </g>
+  <g transform="translate(100, 350)">
+    <g>
+      <text x="-10" y="30" fill="#6a6a6a" font-family="monospace" font-size="14" text-anchor="end">CH</text>
+      <rect x="0" y="15" width="55" height="55" rx="4" fill="#6a6a6a" opacity="0.9"/>
+      <rect x="0" y="15" width="55" height="55" rx="4" fill="none" stroke="#8a8a8a" stroke-width="1"/>
+      <rect x="65" y="15" width="55" height="55" rx="4" fill="#222" stroke="#333" stroke-width="1"/>
+      <rect x="130" y="15" width="55" height="55" rx="4" fill="#222" stroke="#333" stroke-width="1"/>
+      <rect x="195" y="15" width="55" height="55" rx="4" fill="#222" stroke="#333" stroke-width="1"/>
+      <rect x="260" y="15" width="55" height="55" rx="4" fill="#6a6a6a" opacity="0.9"/>
+      <rect x="260" y="15" width="55" height="55" rx="4" fill="none" stroke="#8a8a8a" stroke-width="1"/>
+      <rect x="325" y="15" width="55" height="55" rx="4" fill="#222" stroke="#333" stroke-width="1"/>
+      <rect x="390" y="15" width="55" height="55" rx="4" fill="#222" stroke="#333" stroke-width="1"/>
+      <rect x="455" y="15" width="55" height="55" rx="4" fill="#222" stroke="#333" stroke-width="1"/>
+      <rect x="520" y="15" width="55" height="55" rx="4" fill="#6a6a6a" opacity="0.9"/>
+      <rect x="520" y="15" width="55" height="55" rx="4" fill="none" stroke="#8a8a8a" stroke-width="1"/>
+      <rect x="585" y="15" width="55" height="55" rx="4" fill="#222" stroke="#333" stroke-width="1"/>
+      <rect x="650" y="15" width="55" height="55" rx="4" fill="#222" stroke="#333" stroke-width="1"/>
+      <rect x="715" y="15" width="55" height="55" rx="4" fill="#222" stroke="#333" stroke-width="1"/>
+      <rect x="780" y="15" width="55" height="55" rx="4" fill="#6a6a6a" opacity="0.9"/>
+      <rect x="780" y="15" width="55" height="55" rx="4" fill="none" stroke="#8a8a8a" stroke-width="1"/>
+      <rect x="845" y="15" width="55" height="55" rx="4" fill="#222" stroke="#333" stroke-width="1"/>
+      <rect x="910" y="15" width="55" height="55" rx="4" fill="#222" stroke="#333" stroke-width="1"/>
+      <rect x="975" y="15" width="55" height="55" rx="4" fill="#222" stroke="#333" stroke-width="1"/>
+    </g>
+    <g transform="translate(0, 80)">
+      <text x="-10" y="30" fill="#d9a441" font-family="monospace" font-size="14" text-anchor="end">OH</text>
+      <rect x="0" y="15" width="55" height="55" rx="4" fill="#222" stroke="#333" stroke-width="1"/>
+      <rect x="65" y="15" width="55" height="55" rx="4" fill="#222" stroke="#333" stroke-width="1"/>
+      <rect x="130" y="15" width="55" height="55" rx="4" fill="#d9a441" opacity="0.9"/>
+      <rect x="130" y="15" width="55" height="55" rx="4" fill="none" stroke="#e8c55a" stroke-width="1"/>
+      <rect x="195" y="15" width="55" height="55" rx="4" fill="#222" stroke="#333" stroke-width="1"/>
+      <rect x="260" y="15" width="55" height="55" rx="4" fill="#222" stroke="#333" stroke-width="1"/>
+      <rect x="325" y="15" width="55" height="55" rx="4" fill="#d9a441" opacity="0.9"/>
+      <rect x="325" y="15" width="55" height="55" rx="4" fill="none" stroke="#e8c55a" stroke-width="1"/>
+      <rect x="390" y="15" width="55" height="55" rx="4" fill="#222" stroke="#333" stroke-width="1"/>
+      <rect x="455" y="15" width="55" height="55" rx="4" fill="#222" stroke="#333" stroke-width="1"/>
+      <rect x="520" y="15" width="55" height="55" rx="4" fill="#d9a441" opacity="0.9"/>
+      <rect x="520" y="15" width="55" height="55" rx="4" fill="none" stroke="#e8c55a" stroke-width="1"/>
+      <rect x="585" y="15" width="55" height="55" rx="4" fill="#222" stroke="#333" stroke-width="1"/>
+      <rect x="650" y="15" width="55" height="55" rx="4" fill="#222" stroke="#333" stroke-width="1"/>
+      <rect x="715" y="15" width="55" height="55" rx="4" fill="#d9a441" opacity="0.9"/>
+      <rect x="715" y="15" width="55" height="55" rx="4" fill="none" stroke="#e8c55a" stroke-width="1"/>
+      <rect x="780" y="15" width="55" height="55" rx="4" fill="#222" stroke="#333" stroke-width="1"/>
+      <rect x="845" y="15" width="55" height="55" rx="4" fill="#222" stroke="#333" stroke-width="1"/>
+      <rect x="910" y="15" width="55" height="55" rx="4" fill="#d9a441" opacity="0.9"/>
+      <rect x="910" y="15" width="55" height="55" rx="4" fill="none" stroke="#e8c55a" stroke-width="1"/>
+      <rect x="975" y="15" width="55" height="55" rx="4" fill="#222" stroke="#333" stroke-width="1"/>
+    </g>
+    <g transform="translate(0, -20)">
+      <text x="27" y="0" fill="#555" font-family="monospace" font-size="11" text-anchor="middle">1</text>
+      <text x="92" y="0" fill="#444" font-family="monospace" font-size="11" text-anchor="middle">·</text>
+      <text x="157" y="0" fill="#444" font-family="monospace" font-size="11" text-anchor="middle">·</text>
+      <text x="222" y="0" fill="#444" font-family="monospace" font-size="11" text-anchor="middle">·</text>
+      <text x="287" y="0" fill="#555" font-family="monospace" font-size="11" text-anchor="middle">2</text>
+      <text x="352" y="0" fill="#444" font-family="monospace" font-size="11" text-anchor="middle">·</text>
+      <text x="417" y="0" fill="#444" font-family="monospace" font-size="11" text-anchor="middle">·</text>
+      <text x="482" y="0" fill="#444" font-family="monospace" font-size="11" text-anchor="middle">·</text>
+      <text x="547" y="0" fill="#555" font-family="monospace" font-size="11" text-anchor="middle">3</text>
+      <text x="612" y="0" fill="#444" font-family="monospace" font-size="11" text-anchor="middle">·</text>
+      <text x="677" y="0" fill="#444" font-family="monospace" font-size="11" text-anchor="middle">·</text>
+      <text x="742" y="0" fill="#444" font-family="monospace" font-size="11" text-anchor="middle">·</text>
+      <text x="807" y="0" fill="#555" font-family="monospace" font-size="11" text-anchor="middle">4</text>
+      <text x="872" y="0" fill="#444" font-family="monospace" font-size="11" text-anchor="middle">·</text>
+      <text x="937" y="0" fill="#444" font-family="monospace" font-size="11" text-anchor="middle">·</text>
+      <text x="1002" y="0" fill="#444" font-family="monospace" font-size="11" text-anchor="middle">·</text>
+    </g>
+  </g>
+  <g transform="translate(100, 600)" opacity="0.3">
+    <path d="M0,30 Q25,5 50,30 T100,30 T150,30 T200,30 T250,30 T300,30 T350,30 T400,30 T450,30 T500,30 T550,30 T600,30 T650,30 T700,30 T750,30 T800,30 T850,30 T900,30 T950,30 T1000,30" fill="none" stroke="url(#gold)" stroke-width="2" filter="url(#glow)"/>
+  </g>
+  <g transform="translate(600, 150)">
+    <text x="0" y="0" fill="url(#gold)" font-family="'Segoe UI', Tahoma, sans-serif" font-size="52" font-weight="300" text-anchor="middle" letter-spacing="6" filter="url(#softGlow)">TECHNO PERCUSSION</text>
+    <text x="0" y="60" fill="url(#gold)" font-family="'Segoe UI', Tahoma, sans-serif" font-size="36" font-weight="300" text-anchor="middle" letter-spacing="8">SAMPLES VOL. 1</text>
+  </g>
+  <g transform="translate(600, 280)">
+    <text x="0" y="0" fill="#8a8a8a" font-family="'Segoe UI', Tahoma, sans-serif" font-size="24" font-weight="300" text-anchor="middle" letter-spacing="4">50 OPEN/CLOSED HAT LOOPS</text>
+  </g>
+  <g transform="translate(600, 750)">
+    <rect x="-350" y="-25" width="700" height="50" rx="25" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="1"/>
+    <text x="-250" y="8" fill="#888" font-family="monospace" font-size="16" text-anchor="middle">WAV 24-BIT</text>
+    <text x="-80" y="8" fill="#555" font-family="monospace" font-size="16" text-anchor="middle">·</text>
+    <text x="80" y="8" fill="#888" font-family="monospace" font-size="16" text-anchor="middle">48 KHZ</text>
+    <text x="250" y="8" fill="#555" font-family="monospace" font-size="16" text-anchor="middle">·</text>
+    <text x="350" y="8" fill="#888" font-family="monospace" font-size="16" text-anchor="middle">1–4 BARS</text>
+  </g>
+  <g transform="translate(600, 870)">
+    <rect x="-80" y="-30" width="160" height="60" rx="30" fill="url(#gold)" opacity="0.15"/>
+    <rect x="-80" y="-30" width="160" height="60" rx="30" fill="none" stroke="url(#gold)" stroke-width="2"/>
+    <text x="0" y="10" fill="url(#gold)" font-family="'Segoe UI', Tahoma, sans-serif" font-size="32" font-weight="600" text-anchor="middle">$3.99</text>
+  </g>
+  <g transform="translate(600, 1000)">
+    <text x="0" y="0" fill="#555" font-family="'Segoe UI', Tahoma, sans-serif" font-size="18" font-weight="300" text-anchor="middle" letter-spacing="3">TSABRA.GUMROAD.COM</text>
+    <text x="0" y="30" fill="#444" font-family="'Segoe UI', Tahoma, sans-serif" font-size="14" font-weight="300" text-anchor="middle" letter-spacing="2">TAREKS.BANDCAMP.COM</text>
+  </g>
+  <g opacity="0.15">
+    <line x1="40" y1="40" x2="120" y2="40" stroke="url(#gold)" stroke-width="2"/>
+    <line x1="40" y1="40" x2="40" y2="120" stroke="url(#gold)" stroke-width="2"/>
+    <line x1="1160" y1="40" x2="1080" y2="40" stroke="url(#gold)" stroke-width="2"/>
+    <line x1="1160" y1="40" x2="1160" y2="120" stroke="url(#gold)" stroke-width="2"/>
+    <line x1="40" y1="1160" x2="120" y2="1160" stroke="url(#gold)" stroke-width="2"/>
+    <line x1="40" y1="1160" x2="40" y2="1080" stroke="url(#gold)" stroke-width="2"/>
+    <line x1="1160" y1="1160" x2="1080" y2="1160" stroke="url(#gold)" stroke-width="2"/>
+    <line x1="1160" y1="1160" x2="1160" y2="1080" stroke="url(#gold)" stroke-width="2"/>
+  </g>
+  <g transform="translate(600, 960)" opacity="0.08">
+    <ellipse cx="0" cy="0" rx="120" ry="15" fill="none" stroke="url(#gold)" stroke-width="3"/>
+    <ellipse cx="0" cy="-20" rx="120" ry="15" fill="none" stroke="url(#gold)" stroke-width="3"/>
+    <line x1="0" y1="-35" x2="0" y2="15" stroke="url(#gold)" stroke-width="3"/>
+  </g>
+</svg>
