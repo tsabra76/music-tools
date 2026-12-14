@@ -10,6 +10,7 @@ Browser-based music production utilities for dark industrial, techno, and MIDI w
 - **MIDI Pattern Generator** (`midi-pattern-generator.html`) — chords, bass, and arpeggios with in-browser preview and Standard MIDI File export.
 - **Sample Element Synthesizer** (`sample-synth.html`) — synthesized sample elements and sound design snippets.
 - **Techno Hat Machine** (`techno-hat-machine.html`) — 16-step closed/open hi-hat sequencer with rolls, ghost hats, swing, presets, synthesized preview, and MIDI export.
+- **Techno Hat Loop Generator** (`techno-hat-loop-generator.html`) — 50 pre-programmed open/closed hat loops (1–4 bars) with WAV 24-bit 48kHz export and ZIP packaging.
 - **Techno Percussion Machine** (`techno-percussion-machine.html`) — 8-track percussion sequencer (clap, rim, shaker, toms, conga, cowbell, metallic) with presets, synthesized preview, and MIDI export.
 - **Techno Drum Kit Synth** (`techno-drum-kit-synth.html`) — synthesize individual techno kit elements (kick, clap, hats, ride, toms, rim, shaker, cowbell, metallic hit) with pitch/decay/tone/drive and 16-bit WAV export.
 
